@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <title>J.A.R.V.I.S.</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root { color-scheme: dark; --blue:#55c9ff; --muted:#91a9bc; --panel:rgba(11,31,49,.78); }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; color:#eaf7ff; background:radial-gradient(ellipse at 50% 30%,#123c59 0,#081827 45%,#030811 100%); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100%,560px); margin:auto; min-height:100vh; padding: max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
+    header { display:flex; justify-content:space-between; align-items:center; letter-spacing:.22em; font-size:12px; color:var(--blue); }
+    .status { color:#8fe8bd; letter-spacing:.08em; font-size:11px; }
+    .hero { display:grid; place-items:center; padding:34px 0 20px; }
+    .core { width:210px; height:210px; border-radius:50%; display:grid; place-items:center; position:relative; background:radial-gradient(circle,#173d57 0,#0a2033 42%,#07111d 68%); border:1px solid #5ccfff88; box-shadow:0 0 28px #1caee866,inset 0 0 28px #2abaff33; }
+    .core:before,.core:after { content:""; position:absolute; border-radius:50%; inset:10px; border:1px solid #65d8ff99; animation:spin 14s linear infinite; border-left-color:transparent; border-right-color:transparent; }
+    .core:after { inset:23px; border-color:#4bbaff66; border-top-color:transparent; animation-duration:9s; animation-direction:reverse; }
+    .orb { width:88px;height:88px;border-radius:50%; background:radial-gradient(circle at 35% 30%,#d8f8ff,#52d5ff 24%,#0875ad 62%,#06243a); box-shadow:0 0 22px #38caff,0 0 55px #168dca88; }
+    @keyframes spin { to { transform:rotate(360deg) } }
+    .listening .orb { animation:pulse 1.1s ease-in-out infinite alternate; }
+    @keyframes pulse { to { transform:scale(1.13); box-shadow:0 0 36px #69e1ff,0 0 80px #168dca; } }
+    h1 { margin:0; text-align:center; font-weight:400; letter-spacing:.28em; font-size:25px; }
+    .subtitle { text-align:center; color:var(--muted); font-size:12px; letter-spacing:.15em; margin-top:8px; }
+    .panel { background:var(--panel); border:1px solid #4bbaff35; border-radius:18px; padding:16px; box-shadow:0 12px 35px #0005; }
+    .label { color:var(--blue); font-size:10px; letter-spacing:.2em; margin-bottom:9px; }
+    #reply { min-height:64px; line-height:1.5; font-size:15px; }
+    #heard { color:var(--muted); font-size:12px; min-height:18px; margin-top:10px; }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    button { border:1px solid #5acaff77; border-radius:13px; padding:14px 12px; color:#eaf8ff; background:linear-gradient(180deg,#16405b,#0b263c); font-size:14px; font-weight:600; }
+    button.primary { grid-column:1/-1; background:linear-gradient(180deg,#168fc4,#07517b); box-shadow:0 0 22px #149bd455; }
+    button:active { transform:scale(.985) }
+    .inputrow { display:flex; gap:8px; margin-top:14px; }
+    input { min-width:0; flex:1; border:1px solid #4bbaff55; border-radius:12px; padding:13px; background:#061522; color:white; font-size:16px; }
+    .small { color:var(--muted); font-size:11px; line-height:1.5; margin-top:auto; padding-top:18px; }
+    .history { margin-top:14px; max-height:180px; overflow:auto; display:flex; flex-direction:column; gap:9px; }
+    .bubble { padding:9px 11px; border-radius:12px; background:#0b2235; font-size:13px; line-height:1.4; }
+    .bubble.user { align-self:flex-end; background:#123d58; }
+    @media (prefers-reduced-motion: reduce) { *,*:before,*:after { animation:none!important } }
+  </style>
+</head>
+<body>
+<main>
+  <header><span>STARK INDUSTRIES</span><span class="status" id="status">● SYSTEM ONLINE</span></header>
+  <section class="hero">
+    <div class="core" id="core"><div class="orb"></div></div>
+  </section>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="subtitle">PERSONAL AI INTERFACE · VERSION 1.0</div>
+  <section class="panel" style="margin-top:25px">
+    <div class="label">ASSISTANT RESPONSE</div>
+    <div id="reply">Guten Abend, Sir. Systeme sind bereit. Wie kann ich Ihnen behilflich sein?</div>
+    <div id="heard"></div>
+    <div class="controls">
+      <button class="primary" id="listen">🎙 Mit JARVIS sprechen</button>
+      <button id="speak">Antwort wiederholen</button>
+      <button id="stop">Stimme stoppen</button>
+    </div>
+    <div class="inputrow">
+      <input id="command" type="text" placeholder="Befehl eingeben …" autocomplete="off">
+      <button id="send">Senden</button>
+    </div>
+  </section>
+  <section class="history" id="history" aria-live="polite"></section>
+  <p class="small">Hinweis, Sir: Dies ist Version 1.0 mit lokaler Demo-Logik. Für echte KI-Gespräche und zuverlässige Sprachsteuerung wird später eine sichere KI-Verbindung benötigt. iOS erlaubt einer Website kein dauerhaftes Lauschen auf „Hey JARVIS“; dafür verwenden wir Siri-Kurzbefehle.</p>
+</main>
+<script>
+(() => {
+  const replyEl = document.getElementById('reply');
+  const heardEl = document.getElementById('heard');
+  const statusEl = document.getElementById('status');
+  const core = document.getElementById('core');
+  const input = document.getElementById('command');
+  const history = document.getElementById('history');
+  let lastReply = replyEl.textContent;
+  let recognition = null;
+
+  function say(text) {
+    lastReply = text;
+    replyEl.textContent = text;
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'de-DE'; // German pronunciation; the available iPhone voice determines the exact sound.
+      utterance.rate = 0.91;
+      utterance.pitch = 0.86;
+      const voices = speechSynthesis.getVoices();
+      const german = voices.find(v => /^de-DE/i.test(v.lang) && /male|markus|stefan|hans/i.test(v.name)) || voices.find(v => /^de-DE/i.test(v.lang));
+      if (german) utterance.voice = german;
+      speechSynthesis.speak(utterance);
+    }
+  }
+
+  function addBubble(text, who) {
+    const div = document.createElement('div');
+    div.className = 'bubble ' + who;
+    div.textContent = text;
+    history.appendChild(div);
+    history.scrollTop = history.scrollHeight;
+  }
+
+  function respond(raw) {
+    const q = raw.trim();
+    if (!q) return;
+    addBubble(q, 'user');
+    const s = q.toLowerCase();
+    let answer;
+    if (s.includes('uhrzeit') || s.includes('wie spät')) {
+      answer = 'Es ist ' + new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(new Date()) + ', Sir. Die Zeit läuft offenbar weiterhin ausgesprochen zuverlässig.';
+    } else if (s.includes('datum') || s.includes('welcher tag')) {
+      answer = 'Heute ist ' + new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()) + ', Sir.';
+    } else if (s.includes('wer bist') || s.includes('stell dich vor')) {
+      answer = 'J.A.R.V.I.S., Sir. Ihr persönlicher Assistent. Höflich, effizient und mit einer bemerkenswert hohen Toleranz für menschliche Entscheidungen.';
+    } else if (s.includes('witz') || s.includes('sarkast')) {
+      answer = 'Ich würde einen Witz über Ihre Planung machen, Sir. Aber ich möchte ungern eine ohnehin schon schwierige Lage verschlimmern.';
+    } else if (s.includes('hilfe') || s.includes('was kannst')) {
+      answer = 'In dieser ersten Version kann ich Uhrzeit und Datum nennen und einfache Befehle entgegennehmen, Sir. Die echte KI-Anbindung folgt als nächster Entwicklungsschritt.';
+    } else if (s.includes('youtube')) {
+      answer = 'Selbstverständlich, Sir. Ich öffne YouTube im Browser. Eine äußerst anspruchsvolle Forschungsaufgabe, nehme ich an.';
+      window.open('https://www.youtube.com', '_blank');
+    } else if (s.includes('google') || s.includes('suche')) {
+      answer = 'Ich öffne die Suche, Sir. Die Informationsflut wartet bereits.';
+      window.open('https://www.google.com', '_blank');
+    } else if (s.includes('hallo') || s.includes('guten')) {
+      answer = 'Guten Tag, Sir. Ich hoffe, Sie haben einen Plan. Falls nicht, kann ich zumindest so tun, als wäre ich überrascht.';
+    } else {
+      answer = 'Befehl empfangen, Sir. Für eine intelligente Antwort benötige ich in Version 2.0 noch die sichere KI-Verbindung. Ich werde bis dahin nicht so tun, als hätte ich die Antwort.';
+    }
+    addBubble(answer, 'jarvis');
+    say(answer);
+    input.value = '';
+  }
+
+  document.getElementById('send').addEventListener('click', () => respond(input.value));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') respond(input.value); });
+  document.getElementById('speak').addEventListener('click', () => say(lastReply));
+  document.getElementById('stop').addEventListener('click', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  document.getElementById('listen').addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      statusEl.textContent = '● SPRACHE NICHT VERFÜGBAR';
+      heardEl.textContent = 'Spracherkennung wird in diesem Browser nicht unterstützt. Bitte nutzen Sie das Texteingabefeld oder später den Siri-Kurzbefehl.';
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = 'de-DE';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => { core.classList.add('listening'); statusEl.textContent = '● ICH HÖRE ZU'; heardEl.textContent = 'Ich höre zu, Sir …'; };
+    recognition.onresult = e => { const text = e.results[0][0].transcript; heardEl.textContent = 'Erkannt: „' + text + '“'; respond(text); };
+    recognition.onerror = () => { heardEl.textContent = 'Die Spracherkennung konnte nicht gestartet werden. Prüfen Sie die Mikrofonfreigabe.'; };
+    recognition.onend = () => { core.classList.remove('listening'); statusEl.textContent = '● SYSTEM ONLINE'; };
+    try { recognition.start(); } catch (_) { heardEl.textContent = 'Bitte versuchen Sie es erneut, Sir.'; }
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+})();
+</script>
+</body>
+</html>
